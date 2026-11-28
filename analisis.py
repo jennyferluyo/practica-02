@@ -49,7 +49,7 @@ def analizar_comentarios_criticos(archivo_csv='respuestas_entrevistas.csv'):
 ## JENNYFER ##
 def analizar_vulnerabilidad_conectividad(datos):
     print("\n" + "="*60)
-    print(" 📊 FUNCIÓN 2: CLASIFICACIÓN DE ALTA VULNERABILIDAD DIGITAL")
+    print(" FUNCIÓN 2: CLASIFICACIÓN DE ALTA VULNERABILIDAD DIGITAL")
     print("="*60)
     
     # Convertimos los datos a un DataFrame temporal para usar las posiciones fijas de tu Apps Script
@@ -84,38 +84,43 @@ def analizar_vulnerabilidad_conectividad(datos):
         print(" ✅ Todos los estudiantes cuentan con infraestructuras estables o exclusivas.")
     return vulnerables
 
+## Jennyfer ##
+
+import pandas as pd
+
+import pandas as pd
+
 def analizar_soporte_convivencia(dataframe):
-    """
-    Analiza la estructura de convivencia del estudiante para medir el
-    núcleo de apoyo familiar directo reportado en la entrevista.
-    """
-    # Detecta si recibe una lista de Google Sheets y la convierte a DataFrame
-    if isinstance(dataframe, list):
-        dataframe = pd.DataFrame(dataframe)
+    """Analiza la estructura de convivencia del estudiante y su apoyo familiar."""
+    cols_salida = ['Estructura_Hogar', 'Porcentaje (%)']
+    
+    try:
+        df = pd.DataFrame(dataframe) if isinstance(dataframe, list) else dataframe
         
-    col_vive = '¿Con quiénes vive el estudiante actualmente?'
-    
-    def categorizar_entorno(valor):
-        valor = str(valor).lower()
-        if 'madre y hermanos' in valor or 'padre y hermanos' in valor or 'padres' in valor:
-            return 'Núcleo Familiar Directo'
-        elif 'abuelos' in valor or 'tios' in valor or 'con sus tios' in valor:
-            return 'Familia Extendida'
-        elif 'solo' in valor:
-            return 'Estudiante Independiente / Solo'
-        else:
-            return 'Otros / No especificado'
+        if not isinstance(df, pd.DataFrame) or df.empty or df.shape[1] <= 10:
+            raise ValueError("Datos inválidos, vacíos o con menos de 11 columnas.")
+
+        def categorizar(valor):
+            texto = "" if pd.isna(valor) else str(valor).lower().strip()
+            if any(p in texto for p in ['madre y hermanos', 'padre y hermanos', 'padres']):
+                return 'Núcleo Familiar Directo'
+            if any(p in texto for p in ['abuelos', 'tios', 'tíos']):
+                return 'Familia Extendida'
+            return 'Estudiante Independiente / Solo' if 'solo' in texto else 'Otros / No especificado'
+
+        categorias = df.iloc[:, 10].apply(categorizar)
+        resumen = (categorias.value_counts(normalize=True) * 100).round(2).reset_index()
+        resumen.columns = cols_salida
+        
+        print(resumen)
+        return resumen
+
+    except Exception as e:
+        print(f"Error en analizar_soporte_convivencia: {e}")
+        return pd.DataFrame(columns=cols_salida)
 
 
-    df_analisis = dataframe.copy()
-    # Sincronizado a la columna 11 de tu Apps Script (Índice 10 en Python)
-    df_analisis['Estructura_Hogar'] = df_analisis.iloc[:, 10].apply(categorizar_entorno)
-    
-    # Agrupamos por estructura y calculamos el porcentaje del total
-    resumen = df_analisis['Estructura_Hogar'].value_counts(normalize=True) * 100
-    resumen_final = resumen.round(2).reset_index(name='Porcentaje (%)')
-    print(resumen_final)
-    return resumen_final
+## Piero ##
 
 def agrupar_por_tipo(registros):
     resumen = {}
@@ -133,6 +138,8 @@ def agrupar_por_tipo(registros):
             resumen["Carnet de Extranjería"] += 1
             
     return resumen
+
+## Piero ##
 
 def contar_estudiantes(registros):
     total = 0
